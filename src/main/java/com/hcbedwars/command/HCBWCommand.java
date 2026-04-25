@@ -6,6 +6,7 @@ import com.hcbedwars.shop.ShopCategory;
 import com.hcbedwars.team.BedWarsTeam;
 import com.hcbedwars.team.TeamColor;
 import com.hcbedwars.util.Messages;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Bed;
 import org.bukkit.command.Command;
@@ -215,29 +216,72 @@ public class HCBWCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args.length < 2) {
-            sender.sendMessage(Messages.color("&cUsage: /hcbw gen <create|upgrade> [type]"));
+            sender.sendMessage(Messages.color("&cUsage: /hcbw gen <create|upgrade|delete|setteam|list> [args]"));
             return true;
         }
         String action = args[1].toLowerCase();
-        if (action.equals("create")) {
-            if (args.length < 3) {
-                sender.sendMessage(Messages.color("&cUsage: /hcbw gen create <iron|gold|diamond|emerald>"));
-                return true;
+        switch (action) {
+            case "create" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(Messages.color("&cUsage: /hcbw gen create <iron|gold|diamond|emerald|team> [teamName]"));
+                    return true;
+                }
+                GeneratorType type = GeneratorType.fromString(args[2]);
+                if (type == null) {
+                    sender.sendMessage(Messages.color("&cInvalid type. Use: iron, gold, diamond, emerald, team"));
+                    return true;
+                }
+                String teamName = args.length >= 4 ? args[3] : null;
+                plugin.getGeneratorManager().createGenerator(type, player.getLocation(), teamName);
+                String label = type.getDisplayName() + (teamName != null ? " [" + teamName + "]" : "");
+                sender.sendMessage(Messages.color("&aCreated " + label + " generator."));
             }
-            GeneratorType type = GeneratorType.fromString(args[2]);
-            if (type == null) {
-                sender.sendMessage(Messages.color("&cInvalid generator type."));
-                return true;
+            case "upgrade" -> {
+                boolean success = plugin.getGeneratorManager().upgradeGenerator(player.getLocation());
+                if (success) {
+                    sender.sendMessage(Messages.color("&aGenerator upgraded!"));
+                } else {
+                    sender.sendMessage(Messages.color("&cNo generator found nearby, or already max tier."));
+                }
             }
-            plugin.getGeneratorManager().createGenerator(type, player.getLocation());
-            Messages.send(player, "generator-created", "type", type.getDisplayName());
-        } else if (action.equals("upgrade")) {
-            boolean success = plugin.getGeneratorManager().upgradeGenerator(player.getLocation());
-            if (success) {
-                sender.sendMessage(Messages.color("&aGenerator upgraded!"));
-            } else {
-                sender.sendMessage(Messages.color("&cNo generator found nearby."));
+            case "delete" -> {
+                boolean deleted = plugin.getGeneratorManager().deleteNearest(player.getLocation());
+                if (deleted) {
+                    sender.sendMessage(Messages.color("&aGenerator deleted."));
+                } else {
+                    sender.sendMessage(Messages.color("&cNo generator found nearby."));
+                }
             }
+            case "setteam" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(Messages.color("&cUsage: /hcbw gen setteam <teamName|clear>"));
+                    return true;
+                }
+                String name = args[2].equalsIgnoreCase("clear") ? null : args[2];
+                boolean set = plugin.getGeneratorManager().setTeamName(player.getLocation(), name);
+                if (set) {
+                    sender.sendMessage(Messages.color("&aTeam " + (name == null ? "cleared" : "set to &e" + name) + "."));
+                } else {
+                    sender.sendMessage(Messages.color("&cNo generator found nearby."));
+                }
+            }
+            case "list" -> {
+                var gens = plugin.getGeneratorManager().getGenerators();
+                if (gens.isEmpty()) {
+                    sender.sendMessage(Messages.color("&7No generators registered."));
+                    return true;
+                }
+                sender.sendMessage(Messages.color("&8--- &6Generators &8---"));
+                int i = 1;
+                for (var gen : gens) {
+                    Location loc = gen.getLocation();
+                    String locStr = String.format("%.0f,%.0f,%.0f", loc.getX(), loc.getY(), loc.getZ());
+                    sender.sendMessage(Messages.color(String.format(
+                            "&e%d. &f%s &7Tier%d &8[%s]",
+                            i++, gen.getDisplayLabel(), gen.getTier(), locStr)));
+                }
+            }
+            default -> sender.sendMessage(Messages.color("&cUnknown gen subcommand."));
         }
         return true;
     }

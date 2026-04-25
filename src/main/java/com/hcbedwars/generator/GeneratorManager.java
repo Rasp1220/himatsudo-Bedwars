@@ -2,6 +2,7 @@ package com.hcbedwars.generator;
 
 import com.hcbedwars.HCBedWars;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Item;
 import org.bukkit.inventory.ItemStack;
@@ -23,20 +24,41 @@ public class GeneratorManager {
         loadGenerators();
     }
 
-    public Generator createGenerator(GeneratorType type, Location location) {
-        Generator gen = new Generator(type, location);
+    public Generator createGenerator(GeneratorType type, Location location, String teamName) {
+        Generator gen = new Generator(type, location, teamName);
         generators.add(gen);
         saveGenerators();
         return gen;
     }
 
-    public boolean upgradeGenerator(Location location) {
-        Generator gen = findNearest(location, 2.0);
+    public Generator createGenerator(GeneratorType type, Location location) {
+        return createGenerator(type, location, null);
+    }
+
+    public boolean setTeamName(Location location, String teamName) {
+        Generator gen = findNearest(location, 3.0);
         if (gen == null) return false;
+        gen.setTeamName(teamName);
+        saveGenerators();
+        return true;
+    }
+
+    public boolean deleteNearest(Location location) {
+        Generator gen = findNearest(location, 3.0);
+        if (gen == null) return false;
+        stopGenerator(gen);
+        generators.remove(gen);
+        saveGenerators();
+        return true;
+    }
+
+    public boolean upgradeGenerator(Location location) {
+        Generator gen = findNearest(location, 3.0);
+        if (gen == null) return false;
+        if (gen.getTier() >= 4) return false;
         gen.upgradeTier();
         if (gen.isRunning()) {
-            plugin.getServer().getScheduler().cancelTask(gen.getTaskId());
-            gen.setTaskId(-1);
+            stopGenerator(gen);
         }
         if (plugin.getGameManager().isRunning()) {
             scheduleGenerator(gen);
@@ -49,6 +71,7 @@ public class GeneratorManager {
         Generator nearest = null;
         double nearestDist = radius * radius;
         for (Generator gen : generators) {
+            if (!isSameWorld(gen.getLocation(), loc)) continue;
             double dist = gen.getLocation().distanceSquared(loc);
             if (dist <= nearestDist) {
                 nearest = gen;
@@ -58,6 +81,10 @@ public class GeneratorManager {
         return nearest;
     }
 
+    private boolean isSameWorld(Location a, Location b) {
+        return a.getWorld() != null && a.getWorld().equals(b.getWorld());
+    }
+
     public void startAll() {
         for (Generator gen : generators) {
             if (!gen.isRunning()) scheduleGenerator(gen);
@@ -65,33 +92,48 @@ public class GeneratorManager {
     }
 
     public void stopAll() {
-        for (Generator gen : generators) {
-            if (gen.isRunning()) {
-                plugin.getServer().getScheduler().cancelTask(gen.getTaskId());
-                gen.setTaskId(-1);
-            }
+        for (Generator gen : generators) stopGenerator(gen);
+    }
+
+    private void stopGenerator(Generator gen) {
+        if (gen.getIronTaskId() != -1) {
+            plugin.getServer().getScheduler().cancelTask(gen.getIronTaskId());
+            gen.setIronTaskId(-1);
+        }
+        if (gen.getGoldTaskId() != -1) {
+            plugin.getServer().getScheduler().cancelTask(gen.getGoldTaskId());
+            gen.setGoldTaskId(-1);
         }
     }
 
     private void scheduleGenerator(Generator gen) {
-        long intervalTicks = getIntervalTicks(gen.getType(), gen.getTier());
+        if (gen.getType().isCompound()) {
+            scheduleTask(gen, Material.IRON_INGOT, "iron", true);
+            scheduleTask(gen, Material.GOLD_INGOT, "gold", false);
+        } else {
+            scheduleTask(gen, gen.getType().getMaterial(), gen.getType().getConfigKey(), true);
+        }
+    }
+
+    private void scheduleTask(Generator gen, Material material, String configKey, boolean isIron) {
+        long interval = getIntervalTicks(configKey, gen.getTier());
         BukkitRunnable task = new BukkitRunnable() {
             @Override
             public void run() {
                 Location loc = gen.getLocation();
                 if (loc.getWorld() == null) return;
-                ItemStack item = new ItemStack(gen.getType().getMaterial());
-                Item dropped = loc.getWorld().dropItem(loc.add(0.5, 0.5, 0.5), item);
+                Item dropped = loc.getWorld().dropItem(
+                        loc.clone().add(0.5, 0.5, 0.5), new ItemStack(material));
                 dropped.setPickupDelay(0);
             }
         };
-        int taskId = task.runTaskTimer(plugin, 0L, intervalTicks).getTaskId();
-        gen.setTaskId(taskId);
+        int taskId = task.runTaskTimer(plugin, isIron ? 0L : 20L, interval).getTaskId();
+        if (isIron) gen.setIronTaskId(taskId);
+        else gen.setGoldTaskId(taskId);
     }
 
-    private long getIntervalTicks(GeneratorType type, int tier) {
-        String key = "generators." + type.getConfigKey() + ".tier" + tier + "-interval";
-        return plugin.getConfig().getLong(key, 20L);
+    private long getIntervalTicks(String configKey, int tier) {
+        return plugin.getConfig().getLong("generators." + configKey + ".tier" + tier + "-interval", 20L);
     }
 
     public List<Generator> getGenerators() { return Collections.unmodifiableList(generators); }
@@ -100,7 +142,6 @@ public class GeneratorManager {
         File file = new File(plugin.getDataFolder(), "generators.yml");
         if (!file.exists()) return;
         YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
-        if (!cfg.contains("generators")) return;
         List<?> list = cfg.getList("generators");
         if (list == null) return;
         for (Object obj : list) {
@@ -109,9 +150,10 @@ public class GeneratorManager {
                 String typeName = (String) map.get("type");
                 GeneratorType type = GeneratorType.fromString(typeName);
                 Location loc = (Location) map.get("location");
-                int tier = map.containsKey("tier") ? (int) map.get("tier") : 1;
+                int tier = map.containsKey("tier") ? ((Number) map.get("tier")).intValue() : 1;
+                String teamName = map.containsKey("team") ? (String) map.get("team") : null;
                 if (type != null && loc != null) {
-                    Generator gen = new Generator(type, loc);
+                    Generator gen = new Generator(type, loc, teamName);
                     for (int i = 1; i < tier; i++) gen.upgradeTier();
                     generators.add(gen);
                 }
@@ -128,6 +170,7 @@ public class GeneratorManager {
             map.put("type", gen.getType().name());
             map.put("location", gen.getLocation());
             map.put("tier", gen.getTier());
+            if (gen.getTeamName() != null) map.put("team", gen.getTeamName());
             list.add(map);
         }
         cfg.set("generators", list);

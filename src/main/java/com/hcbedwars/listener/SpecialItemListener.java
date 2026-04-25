@@ -3,6 +3,7 @@ package com.hcbedwars.listener;
 import com.hcbedwars.HCBedWars;
 import com.hcbedwars.special.SpecialItemType;
 import com.hcbedwars.util.ItemBuilder;
+import org.bukkit.Material;
 import org.bukkit.entity.Egg;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -11,6 +12,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 public class SpecialItemListener implements Listener {
@@ -24,13 +26,14 @@ public class SpecialItemListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {
         if (!plugin.getGameManager().isRunning()) return;
+        if (event.getHand() != EquipmentSlot.HAND) return;
 
         Action action = event.getAction();
         if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
 
         Player player = event.getPlayer();
-        ItemStack item = event.getItem();
-        if (item == null) return;
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (item == null || item.getType() == Material.AIR) return;
 
         SpecialItemType type = ItemBuilder.getSpecialType(item);
         if (type == null) return;
@@ -53,6 +56,7 @@ public class SpecialItemListener implements Listener {
         if (!plugin.getGameManager().isRunning()) return;
 
         if (!(event.getEntity() instanceof Egg egg)) return;
+        if (!(egg.getShooter() instanceof Player thrower)) return;
 
         ItemStack inFlight = egg.getItem();
         if (inFlight == null) return;
@@ -60,10 +64,7 @@ public class SpecialItemListener implements Listener {
         SpecialItemType type = ItemBuilder.getSpecialType(inFlight);
         if (type != SpecialItemType.BRIDGE_EGG) return;
 
-        if (!(egg.getShooter() instanceof Player thrower)) return;
-
-        org.bukkit.util.Vector direction = egg.getVelocity();
         plugin.getSpecialItemManager().handleBridgeEgg(
-                thrower, egg.getLocation(), direction);
+                thrower, egg.getLocation(), egg.getVelocity());
     }
 }

@@ -1,5 +1,6 @@
 package com.hcbedwars;
 
+import com.hcbedwars.base.BaseManager;
 import com.hcbedwars.bed.BedManager;
 import com.hcbedwars.command.HCBWCommand;
 import com.hcbedwars.game.GameManager;
@@ -32,6 +33,7 @@ public final class HCBedWars extends JavaPlugin {
     private TeamUpgradeManager teamUpgradeManager;
     private RespawnManager respawnManager;
     private SpecialItemManager specialItemManager;
+    private BaseManager baseManager;
 
     @Override
     public void onEnable() {
@@ -51,6 +53,7 @@ public final class HCBedWars extends JavaPlugin {
     public void onDisable() {
         if (generatorManager != null) generatorManager.stopAll();
         if (respawnManager != null) respawnManager.cancelAll();
+        if (baseManager != null) baseManager.stop();
         getLogger().info("HCBedWars disabled.");
     }
 
@@ -65,6 +68,7 @@ public final class HCBedWars extends JavaPlugin {
         teamUpgradeManager = new TeamUpgradeManager(this);
         respawnManager = new RespawnManager(this);
         specialItemManager = new SpecialItemManager(this);
+        baseManager = new BaseManager(this);
     }
 
     private void registerListeners() {
@@ -94,4 +98,5 @@ public final class HCBedWars extends JavaPlugin {
     public TeamUpgradeManager getTeamUpgradeManager() { return teamUpgradeManager; }
     public RespawnManager getRespawnManager() { return respawnManager; }
     public SpecialItemManager getSpecialItemManager() { return specialItemManager; }
+    public BaseManager getBaseManager() { return baseManager; }
 }

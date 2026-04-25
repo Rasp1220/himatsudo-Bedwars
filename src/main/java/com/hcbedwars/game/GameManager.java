@@ -88,6 +88,7 @@ public class GameManager {
             plugin.getScoreboardManager().update(player);
         }
 
+        plugin.getBaseManager().start();
         Messages.broadcast("game-start");
         for (Player p : Bukkit.getOnlinePlayers()) {
             p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.0f, 1.0f);
@@ -100,6 +101,7 @@ public class GameManager {
 
         plugin.getGeneratorManager().stopAll();
         plugin.getRespawnManager().cancelAll();
+        plugin.getBaseManager().stop();
 
         if (winner != null) {
             announceWinner(winner);
