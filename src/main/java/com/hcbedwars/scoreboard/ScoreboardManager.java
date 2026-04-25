@@ -7,6 +7,7 @@ import com.hcbedwars.team.TeamColor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.DisplaySlot;
@@ -83,12 +84,8 @@ public class ScoreboardManager {
         Team team = sb.registerNewTeam("l" + score);
         team.addEntry(entry);
 
-        if (text.length() <= 64) {
-            team.setPrefix(text);
-        } else {
-            team.setPrefix(text.substring(0, 64));
-            team.setSuffix(text.substring(64, Math.min(text.length(), 128)));
-        }
+        team.prefix(LegacyComponentSerializer.legacySection().deserialize(text));
+        team.suffix(Component.empty());
 
         Score s = obj.getScore(entry);
         s.setScore(score);

@@ -42,7 +42,6 @@ public class SpecialItemManager {
         fireball.setYield(1.5f);
         fireball.setIsIncendiary(false);
         fireball.setShooter(player);
-        fireball.setBounce(false);
 
         projectileOwners.put(fireball.getUniqueId(), player.getUniqueId());
 

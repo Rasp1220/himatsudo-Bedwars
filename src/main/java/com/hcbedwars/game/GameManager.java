@@ -89,9 +89,9 @@ public class GameManager {
         }
 
         Messages.broadcast("game-start");
-        Bukkit.getServer().playSound(
-                Bukkit.getServer().getWorlds().get(0).getSpawnLocation(),
-                Sound.ENTITY_ENDER_DRAGON_GROWL, 1.0f, 1.0f);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.0f, 1.0f);
+        }
     }
 
     public void stopGame(BedWarsTeam winner) {
