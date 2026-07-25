@@ -1,0 +1,24 @@
+name: HCBedWars
+version: ${project.version}
+main: com.hcbedwars.HCBedWars
+api-version: '1.21'
+description: Hypixel-style BedWars plugin for Purpur 1.21.1+
+authors:
+  - HCBedWars Team
+
+commands:
+  hcbw:
+    description: HCBedWars main command
+    usage: /hcbw <subcommand>
+    permission: hcbedwars.use
+    aliases:
+      - bedwars
+      - bw
+
+permissions:
+  hcbedwars.use:
+    description: Allows use of basic /hcbw commands
+    default: true
+  hcbedwars.admin:
+    description: Allows use of admin /hcbw commands
+    default: op

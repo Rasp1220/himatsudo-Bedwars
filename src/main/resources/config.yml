@@ -1,0 +1,270 @@
+# HCBedWars Configuration
+
+game:
+  teams: 4
+  min-players: 2
+  respawn-time: 5
+  start-countdown: 10
+
+generators:
+  iron:
+    item: IRON_INGOT
+    tier1-interval: 20
+    tier2-interval: 16
+    tier3-interval: 12
+    tier4-interval: 8
+  gold:
+    item: GOLD_INGOT
+    tier1-interval: 80
+    tier2-interval: 70
+    tier3-interval: 60
+    tier4-interval: 50
+  diamond:
+    item: DIAMOND
+    tier1-interval: 600
+    tier2-interval: 500
+    tier3-interval: 400
+    tier4-interval: 300
+  emerald:
+    item: EMERALD
+    tier1-interval: 1200
+    tier2-interval: 1000
+    tier3-interval: 800
+    tier4-interval: 600
+
+messages:
+  bed-broken: "&c{team} &7のベッドが &c{player} &7に破壊されました！"
+  team-eliminated: "&c{team} &7チームが全滅しました！"
+  game-win: "&6{team} &6チームが勝利しました！"
+  game-start: "&aゲームが開始されました！"
+  respawn-countdown: "&e{time}秒後にリスポーンします..."
+  no-respawn: "&cベッドが破壊されました！リスポーンできません。"
+  joined-team: "&a{team} &aチームに参加しました！"
+  not-in-area: "&cチームエリア内にいません。"
+  bed-registered: "&aベッドを {team} チームに登録しました。"
+  generator-created: "&a{type} ジェネレーターを作成しました。"
+  team-count-set: "&aチーム数を {count} に設定しました。"
+  not-in-game: "&cゲームが開始されていません。"
+  already-in-team: "&cすでにチームに参加しています。"
+
+shop:
+  title: "&8▶ &fBedWars Shop &8◀"
+  upgrade-title: "&8▶ &fTeam Upgrades &8◀"
+  quickbuy-title: "&8▶ &fQuick Buy &8◀"
+
+  blocks:
+    - name: "&fWool x16"
+      material: WHITE_WOOL
+      amount: 16
+      price: 4
+      currency: IRON_INGOT
+    - name: "&fHardened Clay x16"
+      material: TERRACOTTA
+      amount: 16
+      price: 12
+      currency: IRON_INGOT
+    - name: "&fGlass x4"
+      material: GLASS
+      amount: 4
+      price: 12
+      currency: IRON_INGOT
+    - name: "&fEnd Stone x4"
+      material: END_STONE
+      amount: 4
+      price: 24
+      currency: IRON_INGOT
+    - name: "&fLadder x4"
+      material: LADDER
+      amount: 4
+      price: 4
+      currency: IRON_INGOT
+    - name: "&fObsidian x4"
+      material: OBSIDIAN
+      amount: 4
+      price: 4
+      currency: EMERALD
+
+  melee:
+    - name: "&fStone Sword"
+      material: STONE_SWORD
+      amount: 1
+      price: 10
+      currency: IRON_INGOT
+    - name: "&fIron Sword"
+      material: IRON_SWORD
+      amount: 1
+      price: 7
+      currency: GOLD_INGOT
+    - name: "&6Diamond Sword"
+      material: DIAMOND_SWORD
+      amount: 1
+      price: 4
+      currency: EMERALD
+    - name: "&fKnockback Stick"
+      material: STICK
+      amount: 1
+      price: 5
+      currency: GOLD_INGOT
+
+  armor:
+    - name: "&fChain Armor"
+      material: CHAINMAIL_BOOTS
+      amount: 1
+      price: 40
+      currency: IRON_INGOT
+    - name: "&fIron Armor"
+      material: IRON_BOOTS
+      amount: 1
+      price: 12
+      currency: GOLD_INGOT
+    - name: "&6Diamond Armor"
+      material: DIAMOND_BOOTS
+      amount: 1
+      price: 6
+      currency: EMERALD
+
+  tools:
+    - name: "&fWooden Pickaxe"
+      material: WOODEN_PICKAXE
+      amount: 1
+      price: 10
+      currency: IRON_INGOT
+    - name: "&fStone Pickaxe"
+      material: STONE_PICKAXE
+      amount: 1
+      price: 10
+      currency: GOLD_INGOT
+    - name: "&6Iron Pickaxe"
+      material: IRON_PICKAXE
+      amount: 1
+      price: 3
+      currency: EMERALD
+    - name: "&fWooden Axe"
+      material: WOODEN_AXE
+      amount: 1
+      price: 10
+      currency: IRON_INGOT
+    - name: "&fShears"
+      material: SHEARS
+      amount: 1
+      price: 20
+      currency: IRON_INGOT
+
+  ranged:
+    - name: "&fArrow x6"
+      material: ARROW
+      amount: 6
+      price: 2
+      currency: GOLD_INGOT
+    - name: "&fBow"
+      material: BOW
+      amount: 1
+      price: 12
+      currency: GOLD_INGOT
+    - name: "&6Power Bow"
+      material: BOW
+      amount: 1
+      price: 24
+      currency: GOLD_INGOT
+    - name: "&6Flame Bow"
+      material: BOW
+      amount: 1
+      price: 4
+      currency: EMERALD
+
+  potions:
+    - name: "&aSpeed I Potion"
+      material: POTION
+      amount: 1
+      price: 2
+      currency: GOLD_INGOT
+    - name: "&aSpeed II Potion"
+      material: POTION
+      amount: 1
+      price: 4
+      currency: GOLD_INGOT
+    - name: "&aJump V Potion"
+      material: POTION
+      amount: 1
+      price: 2
+      currency: GOLD_INGOT
+    - name: "&cInvis Potion"
+      material: POTION
+      amount: 1
+      price: 4
+      currency: EMERALD
+
+  utility:
+    - name: "&cFireball"
+      material: FIRE_CHARGE
+      amount: 1
+      price: 40
+      currency: IRON_INGOT
+      special: FIREBALL
+    - name: "&cTNT"
+      material: TNT
+      amount: 1
+      price: 4
+      currency: GOLD_INGOT
+      special: TNT
+    - name: "&aBridge Egg"
+      material: EGG
+      amount: 1
+      price: 1
+      currency: EMERALD
+      special: BRIDGE_EGG
+    - name: "&bDream Defender"
+      material: IRON_BOOTS
+      amount: 1
+      price: 120
+      currency: IRON_INGOT
+      special: DREAM_DEFENDER
+    - name: "&5Ender Pearl"
+      material: ENDER_PEARL
+      amount: 1
+      price: 4
+      currency: EMERALD
+
+upgrades:
+  sharpened-swords:
+    name: "&cSharpened Swords"
+    description: "Your team's swords deal more damage"
+    price: 4
+    currency: DIAMOND
+    levels: 1
+  reinforced-armor:
+    name: "&bReinforced Armor"
+    description: "Upgrade your team's armor protection"
+    price: 5
+    currency: DIAMOND
+    levels: 4
+  maniac-miner:
+    name: "&eManiac Miner"
+    description: "Upgrade your team's mining speed"
+    price: 2
+    currency: DIAMOND
+    levels: 2
+  forge:
+    name: "&6Forge"
+    description: "Upgrade your resource generation"
+    price: 2
+    currency: DIAMOND
+    levels: 4
+  healing-pool:
+    name: "&aHealing Pool"
+    description: "Create a healing pool at your base"
+    price: 1
+    currency: DIAMOND
+    levels: 1
+  dragon-buff:
+    name: "&5Dragon Buff"
+    description: "Upgrade your End Dragon"
+    price: 5
+    currency: EMERALD
+    levels: 1
+  traps:
+    name: "&cTrap"
+    description: "Set traps for enemy players"
+    price: 1
+    currency: DIAMOND
+    levels: 1
